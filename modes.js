@@ -1,0 +1,35 @@
+global.setInterval=()=>0;
+const src=require('fs').readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const arg=process.argv[2],btns=[];
+const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:()=>ctx,set:(t,k,v)=>(t[k]=v,true)});
+const el=()=>({getContext:()=>ctx,clientWidth:390,clientHeight:750,append(b){btns.push(b)},setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0})});
+const els={menu:{...el(),set innerHTML(v){btns.length=0}}};global.window=global;
+global.document={getElementById:i=>els[i]??=el(),createElement:el,addEventListener(){}};
+global.localStorage={getItem:k=>arg=='bad'?'{oops':arg=='v1'&&k=='cinch-v1'?'{"night":4,"patches":[],"best":99}':null,setItem(){}};
+global.addEventListener=()=>{};global.requestAnimationFrame=f=>{global.F=f};
+eval(src+`
+let now=0;const run=n=>{for(let i=0;i<n;i++)F(now+=1000/60)};
+const ok=(name,v)=>{if(!v)process.exitCode=1;console.log(v?'pass':'FAIL',name)};
+const ev=(x,y)=>({clientX:x,clientY:y,pointerId:1});
+const m=(x,y,kind='moth')=>({kind,x,y,p:0,chew:0,age:0,drop:3,hp:3,tx:x,ty:y});
+const press=t=>btns.find(b=>b.textContent.includes(t)).onclick();
+const tie=h=>{h.forEach(t=>t.held=true);knot={h,c:center(h),from:h.map(t=>({x:t.x,y:t.y})),t:0}};
+begin('journey',1);ok('tutorial starts',tut&&things.filter(isMoth).length==2);run(900);ok('tutorial waits for the player',tut&&state=='play');
+cv.onpointerdown(ev(W*.15,H/2));cv.onpointermove(ev(W/2,H/2+1));cv.onpointermove(ev(W*.85,H/2));cv.onpointerup(ev(0,0));run(40);ok('tutorial knot mends',!tut&&!holes.length&&save.taught&&save.awards.first);
+begin('zen',1);run(6000);ok('zen never ends',state=='play'&&bites()<=11);
+fresh=[{x:.5,y:.5,r:14,h:9,a:0}];pause();press('Hang');ok('zen quilt hangs in gallery',save.gallery.length==1);
+press('(1)');ok('gallery quilt opens',state=='reveal');run(60);cv.onpointerdown(ev(9,300));ok('returns from gallery',state=='title');
+begin('daily',1);const a=[pl,night,goal[0]].join();begin('daily',1);ok('daily setup is stable',a==[pl,night,goal[0]].join());run(10);
+begin('journey',3);things=[m(200,400,'thief')];snapped=false;cv.onpointerdown(ev(60,200));run(200);ok('thief snaps a loose thread',snapped&&!thread);
+begin('journey',5);things=[m(200,400,'moon')];things[0].life=.2;run(60);ok('moon moth leaves without chewing',!things.some(t=>t.kind=='moon'));
+begin('queen',6);for(let f=0;f<3000&&state=='play';f++){run(1);const q=things.find(t=>t.kind=='queen'),b=things.find(t=>t.kind=='button');if(f%40==0&&!knot&&q&&q.x>0&&q.x<W)tie([q,b])}ok('queen hunt can be won',state=='reveal'&&stage==3);
+for(const n of[10,13,16,19,21]){begin('journey',n);run(600)}ok('later places run',state!=='title');
+begin('journey',21);ok('finale has the Queen in the Tower',placeNo()==6&&things.some(t=>t.kind=='queen'));
+settings();press('Music');ok('music level cycles',save.music==.5);
+save.awards={perfect:1};save.thread=0;settings();press('Thread');const t1=save.thread;press('Thread');ok('thread colours unlock',t1==1&&save.thread==0);
+collection();awards();home();ok('menu lists every mode',['Endless','Daily','Zen','Queen','Gallery','Moths','Awards','Settings'].every(n=>btns.some(b=>b.textContent.includes(n))));
+let out='';for(let n=1;n<=21;n++){let w=0;for(let r=0;r<3;r++){save.taught=true;begin('journey',n);
+ for(let f=0;f<7000&&state=='play';f++){run(1);if(f%150==0&&!knot){const M=things.filter(t=>isMoth(t)&&t.x>0&&t.x<W),o=M.find(t=>t.kind=='queen')||holes[0]||{x:195,y:400},D=a=>Math.hypot(a.x-o.x,a.y-o.y);
+  const h=M.sort((a,b)=>D(a)-D(b)).slice(0,4);if(h.length>1)tie(h)}}if(state=='reveal')w++}out+=w}
+console.log('fours bot wins of 3, nights 1-21:',out);
+`);

@@ -1,0 +1,24 @@
+global.setInterval=()=>0;
+const src=require('fs').readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const btns=[],ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:()=>ctx,set:(t,k,v)=>(t[k]=v,true)});
+const el=()=>({getContext:()=>ctx,clientWidth:390,clientHeight:750,append(b){btns.push(b)},setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0})});
+const els={menu:{...el(),set innerHTML(v){btns.length=0}}};global.window=global;
+global.document={getElementById:i=>els[i]??=el(),createElement:el,addEventListener(){}};
+const db={'cinch-v2':'{damaged','cinch-v2-backup':JSON.stringify({v:2,journey:5,music:'loud'})};
+global.localStorage={getItem:k=>db[k]??null,setItem:(k,v)=>{db[k]=String(v)}};
+let exited=false,BACK;window.Capacitor={Plugins:{App:{addListener:(n,f)=>{BACK=f},exitApp:()=>{exited=true}}}};
+global.addEventListener=()=>{};global.requestAnimationFrame=f=>{global.F=f};
+eval(src+`
+let now=0,fails=0;const run=n=>{for(let i=0;i<n;i++)F(now+=1000/60)};
+const ok=(name,v)=>{if(!v){fails++;process.exitCode=1}console.log(v?'pass':'FAIL',name)};
+const ev=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id});
+ok('damaged save restores the backup',save.journey==5&&save.music==1);
+ok('damaged save is kept',db['cinch-v2-damaged']=='{damaged');
+begin('journey',2);cv.onpointerdown(ev(60,200));cv.onpointermove(ev(300,600,2));cv.onpointerup(ev(300,600,2));
+ok('second finger cannot move or release the thread',thread&&thread.pts.length==1);cv.onpointerup(ev(60,200));ok('first finger releases it',!thread);
+BACK();ok('back pauses',state=='pause');BACK();ok('back resumes',state=='play');
+home();settings();BACK();ok('back leaves settings',state=='title'&&!exited);BACK();ok('back on main menu exits',exited);
+begin('journey',2);lose();ok('no mock ad by default',!btns.some(b=>b.textContent.includes('Watch')));
+begin('daily',1);ok('daily goal shown before play',hint.textContent.includes('goal'));
+begin('journey',3);time=NIGHT_LEN;run(1);cv.onpointerdown(ev(9,300));ok('instant tap does not skip dawn',state=='reveal');run(60);cv.onpointerdown(ev(9,300));ok('later tap continues',state=='done');
+`);
