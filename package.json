@@ -7,7 +7,7 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "node tests/core.js && node tests/modes.js && node tests/release.js"
+    "test": "node core.js && node modes.js && node release.js"
   },
   "keywords": [],
   "author": "",
