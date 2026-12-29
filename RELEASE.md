@@ -1,34 +1,35 @@
 # Release guide
 
-## Status
-Not yet built as an AAB, not run on a phone, no ad SDK connected.
+## Current status
 
-## Get a build
-1. Push this folder to a new GitHub repository (branch `main`). The **Android bundle** workflow runs tests builds `app-release.aab` for Play, and `app-debug.apk` (artifact `cinch-test-apk`) that you can install directly on an Android phone. Uninstall the debug app before installing a Play build; its progress does not carry over.
-2. For a signed bundle, add secrets `KEYSTORE_B64`, `STORE_PASS`, `KEY_PASS`, `KEY_ALIAS` (create the key with `keytool -genkeypair -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`, then `base64 -w0 upload.jks`). Back the key up; never commit it.
-3. Locally instead: Android Studio and JDK 21, `npm ci && npx cap sync android && npx cap open android`.
+The browser game and Node test files are present in the repository, but the Android project files are currently flattened at the repository root instead of being in their required Capacitor paths. As a result, an Android release build is **not verified** and should not be treated as ready for Play upload. No AdMob SDK or consent flow is connected, and no real-device test has been recorded.
 
-**Before the first upload:** the app ID `com.cinchgame.mender` is permanent once published. Change it in `capacitor.config.json`, `android/app/build.gradle`, `strings.xml` and the `MainActivity` package if you want your own. Raise `versionCode` for every upload.
+## Verify the game
 
-## Ads (missing: AdMob account, app and unit IDs, plugin, consent)
-Provide `window.CinchAds` with `showRewarded()` (resolves `true` only from the SDK reward event) and `showInterstitial()`. Show Google UMP consent before requesting ads, decide the target audience, and add the AdMob app ID to the manifest. Without `CinchAds` no ad or ad button appears.
+1. Use Node.js 22.
+2. Run `npm test`.
+3. Open `index.html` in a modern browser and test touch, pointer, audio, save recovery and all game modes.
 
-## Privacy checklist
-- [ ] Host a privacy policy (today: progress stays on the device, nothing is collected)
-- [ ] After adding ads: list the provider, data such as advertising ID, consent and contact
-- [ ] Update the in-game "collects no data" line, Data safety form and ads declaration
+## Android work still required
 
-## Listing
-**Title:** CINCH
-**Short:** Stitch moths, pull the thread tight, and mend the quilt before dawn.
-**Full:** Moths are eating the quilt that keeps out the cold. Draw one thread through them, let go, and they cinch into a knot that patches the holes.
-**Features:** weighted knots you can aim; 21 nights in seven places; Endless, Daily Stitch, Zen Quilt, Queen Hunt; quilt gallery, moth collection, awards, thread colours; plays offline.
-**Release notes:** First release. Mend your first night.
+Restore the Capacitor 8 directory structure from the complete project source, including `android/app`, `android/gradle`, `android/capacitor-cordova-android-plugins`, `www`, and the `resources` assets. Then run `npm ci`, `npx cap sync android`, and `android/gradlew bundleRelease assembleDebug` with JDK 21. Confirm the actual build outputs before claiming release readiness.
 
-## Art
-- Icon: `resources/play-icon-512.png` (512×512).
-- Feature graphic: 1024×500, no transparency; name on the left, a knot tightening over a patched hole on the right.
-- Screenshots (portrait, 1080×1920): aiming ring; Final Cinch; Moth Queen; dawn reveal; gallery.
+Do not add signing secrets or create a production signing key until the Android project structure and unsigned build are verified. Back up any upload key securely and never commit it.
 
-## Test on real phones before release
-Drag accuracy and second finger; back button; call or app switch mid-night; airplane mode; sound and vibration; force-close then reopen; 30 minutes on a 4 GB phone watching heat and frame rate; both ad outcomes once connected.
+## Advertising and privacy
+
+Ads are not connected. Before adding an ad SDK, provide the AdMob app and unit IDs, implement Google UMP consent, decide the target audience, and verify rewarded-ad callbacks only grant rewards after the SDK reward event. Keep test ad IDs out of production.
+
+Until an SDK is added, progress stays on-device and the game does not intentionally collect player data. Update the privacy policy, in-game disclosure and Play Data safety answers if that changes.
+
+## Store assets
+
+- **Title:** CINCH
+- **Short description:** Stitch moths, pull the thread tight, and mend the quilt before dawn.
+- **Icon source:** `resources/play-icon-512.png` (512×512), once the resource folder is restored.
+- **Feature graphic:** 1024×500, no transparency; name on the left, a knot tightening over a patched hole on the right.
+- **Screenshots:** portrait captures showing aiming, a Final Cinch, the Moth Queen, the dawn reveal and the quilt gallery.
+
+## Real-device checklist
+
+Test drag accuracy and second-finger input; Android back navigation; calls and app switching mid-night; airplane mode; sound and vibration; force-close and reopen; and a 30-minute session on a lower-end Android phone while monitoring heat and frame rate. Test both rewarded-ad outcomes only after a real consent-aware ad integration exists.
