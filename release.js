@@ -1,5 +1,5 @@
-global.setInterval=()=>0;
-const src=require('fs').readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+global.setInterval=()=>0;global.__CINCH_TEST__=true;
+const src=require('fs').readFileSync(require('path').join(__dirname,'index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const btns=[],ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:()=>ctx,set:(t,k,v)=>(t[k]=v,true)});
 const el=()=>({getContext:()=>ctx,clientWidth:390,clientHeight:750,append(b){btns.push(b)},setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0})});
 const els={menu:{...el(),set innerHTML(v){btns.length=0}}};global.window=global;
@@ -12,7 +12,7 @@ eval(src+`
 let now=0,fails=0;const run=n=>{for(let i=0;i<n;i++)F(now+=1000/60)};
 const ok=(name,v)=>{if(!v){fails++;process.exitCode=1}console.log(v?'pass':'FAIL',name)};
 const ev=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id});
-ok('damaged save restores the backup',save.journey==5&&save.music==1);
+ok('damaged save restores the backup',save.journey==5&&save.music==1);ok('legacy progress migrates from an older save',save.nightsRestored==4);
 ok('damaged save is kept',db['cinch-v2-damaged']=='{damaged');
 begin('journey',2);cv.onpointerdown(ev(60,200));cv.onpointermove(ev(300,600,2));cv.onpointerup(ev(300,600,2));
 ok('second finger cannot move or release the thread',thread&&thread.pts.length==1);cv.onpointerup(ev(60,200));ok('first finger releases it',!thread);

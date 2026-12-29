@@ -14,3 +14,9 @@
 ## Earlier
 - Deluxe passes: seven places, five modes, new moths, gallery, awards.
 - Original vertical slice.
+
+## Phase 2 — progression and stability
+- Added The Loom’s Legacy progression screen with a 21-night restoration meter and short location memories.
+- Migrated existing journey progress into the new restoration counter without resetting player saves.
+- Added a test-only canvas-render bypass so the full gameplay regression suite runs faster without changing production rendering.
+- Aligned repository test commands and documentation with the current GitHub root layout.

@@ -1,5 +1,5 @@
-global.setInterval=()=>0;
-const src=require('fs').readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+global.setInterval=()=>0;global.__CINCH_TEST__=true;
+const src=require('fs').readFileSync(require('path').join(__dirname,'index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const arg=process.argv[2],btns=[];
 const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:()=>ctx,set:(t,k,v)=>(t[k]=v,true)});
 const el=()=>({getContext:()=>ctx,clientWidth:390,clientHeight:750,append(b){btns.push(b)},setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0})});
@@ -26,8 +26,8 @@ press('Watch an ad');press('completed');ok('completed ad revives',state=='play'&
 run(4000);ok('only one revive',!btns.some(b=>b.textContent.includes('Watch')));
 begin('endless',1);time=30;run(1);ok('endless advances wave',night==2&&state=='play');
 pause();ok('pause',state=='pause');press('Resume');ok('resume',state=='play');
-begin('journey',1);holes=[];time=NIGHT_LEN;run(1);ok('dawn reveals quilt',state=='reveal'&&save.journey==2);run(60);cv.onpointerdown(ev(9,300));press('Next night');ok('next night starts',night==2&&state=='play');
-home();ok('home offers continue',btns[0].textContent.includes('Continue'));
+begin('journey',1);holes=[];time=NIGHT_LEN;run(1);ok('dawn reveals quilt',state=='reveal'&&save.journey==2&&save.nightsRestored>=1);run(60);cv.onpointerdown(ev(9,300));press('Next night');ok('next night starts',night==2&&state=='play');
+home();ok('home offers continue',btns[0].textContent.includes('Continue'));ok('home exposes Loom legacy',btns.some(b=>b.textContent.includes('Loom')));press('Loom');ok('legacy shows restored-night progress',btns.some(b=>b.textContent.includes('Back')));
 for(const k of[2,4]){let out=[];for(let n=1;n<=9;n++){let w=0;for(let r=0;r<10;r++){begin('journey',n);
  for(let f=0;f<6000&&state=='play';f++){run(1);if(f%150==0&&!knot){const M=things.filter(t=>isMoth(t)&&t.x>0&&t.x<W),o=M.find(t=>t.kind=='queen')||holes[0]||{x:195,y:400},D=a=>Math.hypot(a.x-o.x,a.y-o.y);
   const h=M.sort((a,b)=>D(a)-D(b)).slice(0,k);if(h.length>1){h.forEach(t=>t.held=true);knot={h,c:center(h),from:h.map(t=>({x:t.x,y:t.y})),t:0}}}}
