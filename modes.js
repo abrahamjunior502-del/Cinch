@@ -1,5 +1,5 @@
-global.setInterval=()=>0;
-const src=require('fs').readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+global.setInterval=()=>0;global.__CINCH_TEST__=true;
+const src=require('fs').readFileSync(require('path').join(__dirname,'index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const arg=process.argv[2],btns=[];
 const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:()=>ctx,set:(t,k,v)=>(t[k]=v,true)});
 const el=()=>({getContext:()=>ctx,clientWidth:390,clientHeight:750,append(b){btns.push(b)},setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0})});
